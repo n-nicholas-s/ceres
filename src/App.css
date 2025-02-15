@@ -1,19 +1,133 @@
-  body{
-    font-family: sans-serif;
+/* Reset Styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Body */
+body {
+  background-color: #0a0a0a;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+/* Main Navigation */
+.main-nav {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 100;
+}
+
+.main-nav ul {
+  list-style: none;
+  display: flex;
+  gap: 30px;
+}
+
+.main-nav li {
+  display: inline-block;
+  transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+.main-nav a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 20px;
+  padding: 8px 15px;
+  opacity: 0; /* Hidden by default */
+  transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out, background 0.3s ease;
+}
+
+/* Active Navigation Item */
+.main-nav li.active a {
+  opacity: 0.5;
+  transform: translateY(0);
+}
+
+/* Hidden Navigation */
+.main-nav li.hidden a {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+/* Hover Effect */
+.main-nav li a:hover {
+  opacity: 1;
+  transform: translateY(-10px);
+  border-radius: 5px;
+}
+
+/* Footer Section */
+.footer {
+  position: fixed;
+  bottom: 20px;
+  left: 50px;
+  display: flex;
+  align-items: center;
+  max-width: 500px;
+}
+
+.footer-links ul {
+  list-style: none;
+  display: flex;
+  gap: 20px;
+}
+
+.footer-links li {
+  display: inline-block;
+}
+
+.footer-links a {
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+  opacity: 0.5;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.footer-links a:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Social Media Icons */
+.social-icons {
+  position: fixed;
+  bottom: 15px;
+  right: 50px;
+  display: flex;
+  gap: 15px;
+}
+
+.social-icons a {
+  color: #fff;
+  font-size: 24px;
+  opacity: 0.5;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.social-icons a:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .main-nav ul {
+    gap: 20px;
   }
-
-  *{
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
-  .canvas-container{
-    overflow: overflow;
-  }
-
-
   
-
-
-
+  .footer {
+    left: 20px;
+  }
+  
+  .social-icons {
+    right: 20px;
+  }
+}
