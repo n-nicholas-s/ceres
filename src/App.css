@@ -64,17 +64,3 @@ body {
   border-radius: 5px;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .main-nav ul {
-    gap: 20px;
-  }
-  
-  .footer {
-    left: 20px;
-  }
-  
-  .social-icons {
-    right: 20px;
-  }
-}
