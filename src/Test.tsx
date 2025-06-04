@@ -1,7 +1,9 @@
-import React, { useRef, useState, useEffect, useMemo } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useRef} from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, useTexture } from "@react-three/drei";
-import { Mesh, Spherical } from "three";
+import { Mesh, RepeatWrapping } from "three";
+import { Suspense } from "react";
+import LoadingScreen from "./Preloader.tsx";
 
 const ceresTextureSrc =
   "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon.jpg";
@@ -9,15 +11,20 @@ const ceresDisplacementSrc =
   "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon-displacement.jpg";
 
 
+  // Define the Moon component
 function Moon({ }) {
+  // Create a ref for the mesh
   const meshRef = useRef<Mesh>(null);
-
+  // Load textures for the moon
   const [texture, displacementMap] = useTexture([
     ceresTextureSrc,
     ceresDisplacementSrc,
   ]);
   
-
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  displacementMap.wrapS = displacementMap.wrapT = RepeatWrapping;
+  
+  // Use the useFrame hook to rotate the mesh
   useFrame(() => {
     if (meshRef.current) {
       meshRef.current.rotation.y += 0.0002;
@@ -25,33 +32,22 @@ function Moon({ }) {
   });
 
   return (
+    // Create a mesh with a sphere geometry and standard material
     <mesh ref={meshRef}>
       <sphereGeometry args={[3, 64, 64]} />
       <meshStandardMaterial
         map={texture}
         displacementMap={displacementMap}
-        displacementScale={0.05}
-        bumpMap={displacementMap}
-        bumpScale={0.04}
+        displacementScale={0.07}
+        bumpMap={texture}
+        bumpScale={0.05}
       />
     </mesh>
   );
 }
 
-
+// Define the Scene component
 function Scene({}) {
-  const { camera } = useThree();
-
-  useEffect(() => {
-    const updateCameraZ = () => {
-      const width = window.innerWidth;
-      camera.position.z = width <= 600 ? 40 : width <= 1024 ? 25 : 20;
-    };
-
-    updateCameraZ();
-    window.addEventListener("resize", updateCameraZ);
-    return () => window.removeEventListener("resize", updateCameraZ);
-  }, [camera]);
 
   return (
     <>
@@ -64,6 +60,7 @@ function Scene({}) {
       />
       <Moon />
       <OrbitControls
+        target={[0, 0, 0]}
         enableDamping
         enableZoom={false}
         enablePan={false}
@@ -73,26 +70,18 @@ function Scene({}) {
   );
 }
 
+// Define the main Ceres component
 export default function Ceres() {
-  useEffect(() => {
-    // Set body styles globally to eliminate scroll
-    document.body.style.margin = "0";
-    document.body.style.padding = "0";
-    document.body.style.overflow = "hidden";
-  }, []);
-
   return (
-    <div id="app-container">
+
       <Canvas
         camera={{ position: [0, 0, 20], fov: 25 }}
-        style={{ position: "absolute", width: "100%", height: "100%" }}
+        style={{ position: "fixed", top: 0, left: 0,  width: "100%", height: "100%"}}
       >
-        <Scene/>
+        <Suspense fallback={<LoadingScreen />}>
+          <Scene/>
+        </Suspense>
       </Canvas>
-      <nav className="main-nav">
-        <ul>
-        </ul>
-      </nav>
-    </div>
+
   );
 }
