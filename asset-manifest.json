@@ -1,13 +1,13 @@
 {
   "files": {
-    "main.css": "/ceres/static/css/main.7b4a49f8.css",
+    "main.css": "/ceres/static/css/main.179d25c1.css",
     "main.js": "/ceres/static/js/main.8658dda4.js",
     "index.html": "/ceres/index.html",
-    "main.7b4a49f8.css.map": "/ceres/static/css/main.7b4a49f8.css.map",
+    "main.179d25c1.css.map": "/ceres/static/css/main.179d25c1.css.map",
     "main.8658dda4.js.map": "/ceres/static/js/main.8658dda4.js.map"
   },
   "entrypoints": [
-    "static/css/main.7b4a49f8.css",
+    "static/css/main.179d25c1.css",
     "static/js/main.8658dda4.js"
   ]
 }
