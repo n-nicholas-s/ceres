@@ -112,7 +112,7 @@ html, body, #root, #app-container {
 /* 1399–810px */
 @media (max-width: 1399px) {
   .main-nav {
-    width: 85%;
+    width: 95%;
   }
 }
 

@@ -189,10 +189,10 @@ export default function Ceres() {
 
   useEffect(() => {
     const width = window.innerWidth;
-    if (width >= 1920) setFov(95);
-    else if (width >= 1680) setFov(95);
-    else if (width >= 1400) setFov(95);
-    else if (width >= 810) setFov(105);
+    if (width >= 1920) setFov(100);
+    else if (width >= 1680) setFov(100);
+    else if (width >= 1400) setFov(100);
+    else if (width >= 810) setFov(100);
     else setFov(120);
     const resize = () => setFov(window.innerWidth < 810 ? 120 : 95);
     window.addEventListener("resize", resize);
