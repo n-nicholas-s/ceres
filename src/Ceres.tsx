@@ -12,10 +12,8 @@ import { OrbitControls as ThreeOrbitControls } from "three-stdlib";
 import Preloader from "./Preloader.tsx";
 import "./App.css";
 
-const ceresTextureSrc =
-  "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon_final.jpg";
-const ceresDisplacementSrc =
-  "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon_final.jpg";
+const ceresTextureSrc = "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon_final.jpg";
+const ceresDisplacementSrc = "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon_final.jpg";
 const sectionIds = ["I.", "II.", "III.", "IV.", "V."] as const;
 const sections = [
   "About Us",
@@ -35,6 +33,7 @@ function Sphere({ setActiveNav, setCoords }: MoonProps) {
   const meshRef = useRef<Mesh>(null);
   const { camera } = useThree();
   const prevCoordsRef = useRef<string>("");
+  const prevSectionRef = useRef<Section | null>(null);
 
   const [texture, displacementMap] = useTexture([
     ceresTextureSrc,
@@ -54,19 +53,14 @@ function Sphere({ setActiveNav, setCoords }: MoonProps) {
     const spherical = new Spherical().setFromVector3(camera.position.clone());
 
     if (!angleOffset) {
-      const currentTheta = spherical.theta;
-      const currentPhi = spherical.phi;
-
       const targetLat = 1.2874;
       const targetLon = 103.84899;
       const targetTheta = MathUtils.degToRad(targetLon);
       const targetPhi = MathUtils.degToRad(90 - targetLat);
-
       setAngleOffset({
-        theta: currentTheta - targetTheta,
-        phi: currentPhi - targetPhi,
+        theta: spherical.theta - targetTheta,
+        phi: spherical.phi - targetPhi,
       });
-
       return;
     }
 
@@ -91,11 +85,13 @@ function Sphere({ setActiveNav, setCoords }: MoonProps) {
     let thetaNormalized = spherical.theta % (2 * Math.PI);
     if (thetaNormalized < 0) thetaNormalized += 2 * Math.PI;
     const segmentAngle = (2 * Math.PI) / sections.length;
-    const index =
-      Math.floor((thetaNormalized + segmentAngle / 2) / segmentAngle) %
-      sections.length;
+    const index = Math.floor((thetaNormalized + segmentAngle / 2) / segmentAngle) % sections.length;
     const newActive = sections[index];
-    setActiveNav((prev) => (prev !== newActive ? newActive : prev));
+
+    if (prevSectionRef.current !== newActive) {
+      prevSectionRef.current = newActive;
+      setActiveNav(newActive);
+    }
   });
 
   return (
@@ -128,7 +124,6 @@ function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle
     setLoaded(true);
   }, [setLoaded]);
 
-  // Sync scrollAngle to controls only when NOT interacting manually
   useEffect(() => {
     if (!isUserInteracting && controlsRef.current) {
       controlsRef.current.setAzimuthalAngle(scrollAngle);
@@ -136,7 +131,6 @@ function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle
     }
   }, [scrollAngle, isUserInteracting]);
 
-  // Set dragging state on start/end
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls) return;
@@ -144,7 +138,7 @@ function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle
     const handleStart = () => setIsUserInteracting(true);
     const handleEnd = () => {
       setIsUserInteracting(false);
-      setScrollAngle(controls.getAzimuthalAngle()); // Sync after drag
+      setScrollAngle(controls.getAzimuthalAngle());
     };
 
     controls.addEventListener("start", handleStart);
@@ -166,7 +160,7 @@ function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle
         enableDamping
         enableZoom={false}
         enablePan={false}
-        rotateSpeed={0.5}
+        rotateSpeed={1}
         minPolarAngle={Math.PI / 2}
         maxPolarAngle={Math.PI / 2}
       />
@@ -176,14 +170,12 @@ function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle
 
 function ResponsiveCamera({ fov }: { fov: number }) {
   const { camera } = useThree();
-
   useEffect(() => {
     if ("fov" in camera) {
       (camera as PerspectiveCamera).fov = fov;
       camera.updateProjectionMatrix();
     }
   }, [fov, camera]);
-
   return null;
 }
 
@@ -193,19 +185,36 @@ export default function Ceres() {
   const [loaded, setLoaded] = useState(false);
   const [fov, setFov] = useState(100);
   const [scrollAngle, setScrollAngle] = useState(0);
+  const [navVisible, setNavVisible] = useState(true);
 
   useEffect(() => {
-    const handleResize = () => {
-      const width = window.innerWidth;
-      if (width >= 1920) setFov(95);
-      else if (width >= 1680) setFov(95);
-      else if (width >= 1400) setFov(95);
-      else if (width >= 810) setFov(105);
-      else setFov(120);
+    const width = window.innerWidth;
+    if (width >= 1920) setFov(95);
+    else if (width >= 1680) setFov(95);
+    else if (width >= 1400) setFov(95);
+    else if (width >= 810) setFov(105);
+    else setFov(120);
+    const resize = () => setFov(window.innerWidth < 810 ? 120 : 95);
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+
+  useEffect(() => {
+    let timeout: NodeJS.Timeout;
+    const handleActivity = () => {
+      setNavVisible(true);
+      clearTimeout(timeout);
+      timeout = setTimeout(() => setNavVisible(false), 2000);
     };
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("mousemove", handleActivity);
+    window.addEventListener("touchstart", handleActivity);
+    window.addEventListener("wheel", handleActivity);
+    return () => {
+      window.removeEventListener("mousemove", handleActivity);
+      window.removeEventListener("touchstart", handleActivity);
+      window.removeEventListener("wheel", handleActivity);
+      clearTimeout(timeout);
+    };
   }, []);
 
   useEffect(() => {
@@ -239,7 +248,7 @@ export default function Ceres() {
             </div>
           </div>
 
-          <nav className="main-nav">
+          <nav className={`main-nav ${!navVisible ? "hidden" : ""}`}>
             <div className="nav-left">{sectionIds[sections.indexOf(activeNav)]}</div>
             <div className="nav-right">
               <a href={`#${activeNav}`}>{activeNav}</a>
