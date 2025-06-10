@@ -117,21 +117,44 @@ type SceneProps = {
   setCoords: React.Dispatch<React.SetStateAction<string>>;
   setLoaded: React.Dispatch<React.SetStateAction<boolean>>;
   scrollAngle: number;
+  setScrollAngle: React.Dispatch<React.SetStateAction<number>>;
 };
 
-function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle }: SceneProps) {
+function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle }: SceneProps) {
   const controlsRef = useRef<ThreeOrbitControls>(null);
+  const [isUserInteracting, setIsUserInteracting] = useState(false);
 
   useEffect(() => {
     setLoaded(true);
   }, [setLoaded]);
 
+  // Sync scrollAngle to controls only when NOT interacting manually
   useEffect(() => {
-    if (controlsRef.current) {
+    if (!isUserInteracting && controlsRef.current) {
       controlsRef.current.setAzimuthalAngle(scrollAngle);
       controlsRef.current.update();
     }
-  }, [scrollAngle]);
+  }, [scrollAngle, isUserInteracting]);
+
+  // Set dragging state on start/end
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+
+    const handleStart = () => setIsUserInteracting(true);
+    const handleEnd = () => {
+      setIsUserInteracting(false);
+      setScrollAngle(controls.getAzimuthalAngle()); // Sync after drag
+    };
+
+    controls.addEventListener("start", handleStart);
+    controls.addEventListener("end", handleEnd);
+
+    return () => {
+      controls.removeEventListener("start", handleStart);
+      controls.removeEventListener("end", handleEnd);
+    };
+  }, [setScrollAngle]);
 
   return (
     <>
@@ -187,7 +210,7 @@ export default function Ceres() {
 
   useEffect(() => {
     const handleScroll = (e: WheelEvent) => {
-      setScrollAngle((prev) => prev + e.deltaY * 0.0005);
+      setScrollAngle((prev) => prev + e.deltaY * 0.001);
     };
     window.addEventListener("wheel", handleScroll);
     return () => window.removeEventListener("wheel", handleScroll);
@@ -203,6 +226,7 @@ export default function Ceres() {
             setCoords={setCoords}
             setLoaded={setLoaded}
             scrollAngle={scrollAngle}
+            setScrollAngle={setScrollAngle}
           />
         </Suspense>
       </Canvas>
