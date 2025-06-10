@@ -1,18 +1,18 @@
 import React, { useRef, useState, useEffect, Suspense } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { OrbitControls, useTexture } from "@react-three/drei";
-import { Mesh, Spherical, MathUtils} from "three";
+import { Mesh, Spherical, MathUtils, RepeatWrapping, PerspectiveCamera } from "three";
 import Preloader from "./Preloader.tsx";
 import "./App.css";
 
-const backgroundImage = "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/Background_compressed_2.jpg";
+// const backgroundImage = "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/Background_compressed_2.jpg";
 
 const ceresTextureSrc =
   "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon.jpg";
 const ceresDisplacementSrc =
-  "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon-displacement.jpg";
-
-const sections = ["About", "Menu", "Wareishaus", "Keepsakes", "Collaborations"] as const;
+  "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon.jpg";
+const sectionIds = ["I.", "II.", "III.", "IV.", "V."] as const;
+const sections = ["About Us", "Our Menu", "Wareisthehaus", "Our Keepsakes", "Collaborations"] as const;
 type Section = typeof sections[number];
 
 type MoonProps = {
@@ -20,7 +20,7 @@ type MoonProps = {
   setCoords: React.Dispatch<React.SetStateAction<string>>;
 };
 
-function Moon({ setActiveNav, setCoords }: MoonProps) {
+function Sphere({ setActiveNav, setCoords }: MoonProps) {
   const meshRef = useRef<Mesh>(null);
   const { camera } = useThree();
   const prevCoordsRef = useRef<string>("");
@@ -29,6 +29,9 @@ function Moon({ setActiveNav, setCoords }: MoonProps) {
     ceresTextureSrc,
     ceresDisplacementSrc,
   ]);
+
+  texture.wrapS = texture.wrapT = RepeatWrapping;
+  displacementMap.wrapS = displacementMap.wrapT = RepeatWrapping;
 
   const [angleOffset, setAngleOffset] = useState<{ theta: number, phi: number } | null>(null);
 
@@ -94,13 +97,15 @@ function Moon({ setActiveNav, setCoords }: MoonProps) {
       <sphereGeometry args={[3, 64, 64]} />
       <meshStandardMaterial
         map={texture}
-        displacementMap={displacementMap}
-        displacementScale={0.07}
-        bumpMap={displacementMap}
-        bumpScale={0.05}
+        // displacementMap={displacementMap}
+        // displacementScale={0}
+        // bumpMap={displacementMap}
+        // bumpScale={0}
       />
     </mesh>
   );
+
+
 }
 
 type SceneProps = {
@@ -116,27 +121,63 @@ function Scene({ setActiveNav, setCoords, setLoaded }: SceneProps) {
 
   return (
     <>
-      <hemisphereLight args={[0xf5cfad, 0x201b17, 10]} />
-      <Moon setActiveNav={setActiveNav} setCoords={setCoords} />
+      <hemisphereLight args={[0xf5cfad, 0x201b17, 5]} />\
+      <directionalLight color={0xf5cfad} intensity={15} position={[5, 10, 10]} castShadow />
+      <Sphere setActiveNav={setActiveNav} setCoords={setCoords} />
       <OrbitControls enableDamping enableZoom={false} enablePan={false} rotateSpeed={0.5} />
     </>
   );
 }
 
+function ResponsiveCamera({ fov }: { fov: number }) {
+  const { camera } = useThree();
+
+  useEffect(() => {
+    // Only set fov if camera is a PerspectiveCamera
+    if ("fov" in camera) {
+      (camera as PerspectiveCamera).fov = fov;
+      camera.updateProjectionMatrix(); // Important to apply changes
+    }
+  }, [fov, camera]);
+
+  return null;
+}
+
+
+
 export default function Ceres() {
-  const [activeNav, setActiveNav] = useState<Section>("About");
+  const [activeNav, setActiveNav] = useState<Section>("About Us");
   const [coords, setCoords] = useState("1.2874° N, 103.84899° E"); // default to ceres coordinates
   const [loaded, setLoaded] = useState(false);
+  const [fov, setFov] = useState(100); // default FOV
+
+
+  useEffect(() => {
+    const handleResize = () => {
+      const width = window.innerWidth;
+
+      if (width >= 1920) setFov(95);       // very wide screens
+      else if (width >= 1680) setFov(95);
+      else if (width >= 1400) setFov(95);
+      else if (width >= 810) setFov(105);   // tablet / mid-size
+      else setFov(120);                     // mobile: wider view
+    };
+
+    handleResize(); // run once at load
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
 
 
   return (
     <div id="app-container">
       <Canvas
-
-        camera={{ position: [0, 0, 20], fov: 25 }}
-        style={{ position: "absolute", width: "100%", height: "100%" }}
+        camera={{ position: [0, 0, 5], fov}}
+        style={{ width: "100%", height: "100%" }}
       >
         <Suspense fallback={<Preloader />}>
+        <ResponsiveCamera fov={fov} /> 
           <Scene setActiveNav={setActiveNav} setCoords={setCoords} setLoaded={setLoaded} />
         </Suspense>
       </Canvas>
@@ -145,30 +186,22 @@ export default function Ceres() {
           {/* Top bar with coords */}
           <div className="info-bar">
             <div className="info-left">
-              <div className="label">Ceres Haus</div>
               <div className="coords">{coords}</div>
-            </div>
-            <div className="info-right">
-              <div className="timezone">SGT {new Date().toLocaleTimeString()}</div>
             </div>
           </div>
 
           {/* Bottom bar with section nav */}
           <nav className="main-nav">
-            <ul>
-              {sections.map((section) => (
-                <li
-                  key={section}
-                  className={activeNav === section ? "active" : "hidden"}
-                  aria-current={activeNav === section ? "page" : undefined}
-                >
-                  <a href={`#${section}`}>
-                    {section.charAt(0).toUpperCase() + section.slice(1)}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div className="nav-left">
+              <div className="nav-left">
+                {sectionIds[sections.indexOf(activeNav)]}
+              </div>
+            </div>
+            <div className="nav-right">
+              <a href={`#${activeNav}`}>{activeNav}</a>
+            </div>
           </nav>
+
         </>
       )}
 
