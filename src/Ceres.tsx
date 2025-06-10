@@ -1,18 +1,29 @@
 import React, { useRef, useState, useEffect, Suspense } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, useTexture } from "@react-three/drei";
-import { Mesh, Spherical, MathUtils, RepeatWrapping, PerspectiveCamera } from "three";
+import { OrbitControls as DreiOrbitControls, useTexture } from "@react-three/drei";
+import {
+  Mesh,
+  Spherical,
+  MathUtils,
+  RepeatWrapping,
+  PerspectiveCamera,
+} from "three";
+import { OrbitControls as ThreeOrbitControls } from "three-stdlib";
 import Preloader from "./Preloader.tsx";
 import "./App.css";
 
-// const backgroundImage = "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/Background_compressed_2.jpg";
-
 const ceresTextureSrc =
-  "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon.jpg";
+  "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon_final.jpg";
 const ceresDisplacementSrc =
-  "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon.jpg";
+  "https://raw.githubusercontent.com/n-nicholas-s/RAW/main/moon_final.jpg";
 const sectionIds = ["I.", "II.", "III.", "IV.", "V."] as const;
-const sections = ["About Us", "Our Menu", "Wareisthehaus", "Our Keepsakes", "Collaborations"] as const;
+const sections = [
+  "About Us",
+  "Our Menu",
+  "Wareisthehaus",
+  "Our Keepsakes",
+  "Collaborations",
+] as const;
 type Section = typeof sections[number];
 
 type MoonProps = {
@@ -33,7 +44,7 @@ function Sphere({ setActiveNav, setCoords }: MoonProps) {
   texture.wrapS = texture.wrapT = RepeatWrapping;
   displacementMap.wrapS = displacementMap.wrapT = RepeatWrapping;
 
-  const [angleOffset, setAngleOffset] = useState<{ theta: number, phi: number } | null>(null);
+  const [angleOffset, setAngleOffset] = useState<{ theta: number; phi: number } | null>(null);
 
   useFrame(() => {
     if (meshRef.current) {
@@ -42,12 +53,10 @@ function Sphere({ setActiveNav, setCoords }: MoonProps) {
 
     const spherical = new Spherical().setFromVector3(camera.position.clone());
 
-    // Compute offset only once
     if (!angleOffset) {
       const currentTheta = spherical.theta;
       const currentPhi = spherical.phi;
 
-      // Desired Ceres values
       const targetLat = 1.2874;
       const targetLon = 103.84899;
       const targetTheta = MathUtils.degToRad(targetLon);
@@ -58,17 +67,14 @@ function Sphere({ setActiveNav, setCoords }: MoonProps) {
         phi: currentPhi - targetPhi,
       });
 
-      return; // skip first frame update
+      return;
     }
 
-    // Apply correction
     const correctedTheta = spherical.theta - angleOffset.theta;
     const correctedPhi = spherical.phi - angleOffset.phi;
 
-    // Ensure range is [-π, π]
     let rawLon = MathUtils.radToDeg(correctedTheta);
     if (rawLon > 180) rawLon -= 360;
-
     const rawLat = 90 - MathUtils.radToDeg(correctedPhi);
 
     const lat = (Math.abs(rawLat) > 89.999 ? 90 : Math.abs(rawLat)).toFixed(4);
@@ -82,49 +88,65 @@ function Sphere({ setActiveNav, setCoords }: MoonProps) {
       prevCoordsRef.current = formatted;
     }
 
-    // Section switching uses uncorrected theta (real camera azimuth)
-    let theta = spherical.theta % (2 * Math.PI);
-    if (theta < 0) theta += 2 * Math.PI;
+    let thetaNormalized = spherical.theta % (2 * Math.PI);
+    if (thetaNormalized < 0) thetaNormalized += 2 * Math.PI;
     const segmentAngle = (2 * Math.PI) / sections.length;
-    const index = Math.floor((theta + segmentAngle / 2) / segmentAngle) % sections.length;
+    const index =
+      Math.floor((thetaNormalized + segmentAngle / 2) / segmentAngle) %
+      sections.length;
     const newActive = sections[index];
     setActiveNav((prev) => (prev !== newActive ? newActive : prev));
   });
-
 
   return (
     <mesh ref={meshRef}>
       <sphereGeometry args={[3, 64, 64]} />
       <meshStandardMaterial
         map={texture}
-        // displacementMap={displacementMap}
-        // displacementScale={0}
-        // bumpMap={displacementMap}
-        // bumpScale={0}
+        displacementMap={displacementMap}
+        displacementScale={0}
+        bumpMap={displacementMap}
+        bumpScale={1}
       />
     </mesh>
   );
-
-
 }
 
 type SceneProps = {
   setActiveNav: React.Dispatch<React.SetStateAction<Section>>;
   setCoords: React.Dispatch<React.SetStateAction<string>>;
   setLoaded: React.Dispatch<React.SetStateAction<boolean>>;
+  scrollAngle: number;
 };
 
-function Scene({ setActiveNav, setCoords, setLoaded }: SceneProps) {
+function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle }: SceneProps) {
+  const controlsRef = useRef<ThreeOrbitControls>(null);
+
   useEffect(() => {
     setLoaded(true);
   }, [setLoaded]);
 
+  useEffect(() => {
+    if (controlsRef.current) {
+      controlsRef.current.setAzimuthalAngle(scrollAngle);
+      controlsRef.current.update();
+    }
+  }, [scrollAngle]);
+
   return (
     <>
-      <hemisphereLight args={[0xf5cfad, 0x201b17, 5]} />\
-      <directionalLight color={0xf5cfad} intensity={15} position={[5, 10, 10]} castShadow />
+      <hemisphereLight args={[0xf5cfad, 0x201b17, 15]} />
+      <directionalLight color={0xf5cfad} intensity={20} position={[5, 10, 10]} castShadow />
       <Sphere setActiveNav={setActiveNav} setCoords={setCoords} />
-      <OrbitControls enableDamping enableZoom={false} enablePan={false} rotateSpeed={0.5} />
+      <DreiOrbitControls
+        ref={controlsRef}
+        enableDamping
+        enableZoom={false}
+        enablePan={false}
+        rotateSpeed={0.5}
+        minPolarAngle={Math.PI / 2}
+        maxPolarAngle={Math.PI / 2}
+      />
     </>
   );
 }
@@ -133,80 +155,74 @@ function ResponsiveCamera({ fov }: { fov: number }) {
   const { camera } = useThree();
 
   useEffect(() => {
-    // Only set fov if camera is a PerspectiveCamera
     if ("fov" in camera) {
       (camera as PerspectiveCamera).fov = fov;
-      camera.updateProjectionMatrix(); // Important to apply changes
+      camera.updateProjectionMatrix();
     }
   }, [fov, camera]);
 
   return null;
 }
 
-
-
 export default function Ceres() {
   const [activeNav, setActiveNav] = useState<Section>("About Us");
-  const [coords, setCoords] = useState("1.2874° N, 103.84899° E"); // default to ceres coordinates
+  const [coords, setCoords] = useState("1.2874° N, 103.84899° E");
   const [loaded, setLoaded] = useState(false);
-  const [fov, setFov] = useState(100); // default FOV
-
+  const [fov, setFov] = useState(100);
+  const [scrollAngle, setScrollAngle] = useState(0);
 
   useEffect(() => {
     const handleResize = () => {
       const width = window.innerWidth;
-
-      if (width >= 1920) setFov(95);       // very wide screens
+      if (width >= 1920) setFov(95);
       else if (width >= 1680) setFov(95);
       else if (width >= 1400) setFov(95);
-      else if (width >= 810) setFov(105);   // tablet / mid-size
-      else setFov(120);                     // mobile: wider view
+      else if (width >= 810) setFov(105);
+      else setFov(120);
     };
-
-    handleResize(); // run once at load
+    handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-
+  useEffect(() => {
+    const handleScroll = (e: WheelEvent) => {
+      setScrollAngle((prev) => prev + e.deltaY * 0.0005);
+    };
+    window.addEventListener("wheel", handleScroll);
+    return () => window.removeEventListener("wheel", handleScroll);
+  }, []);
 
   return (
     <div id="app-container">
-      <Canvas
-        camera={{ position: [0, 0, 5], fov}}
-        style={{ width: "100%", height: "100%" }}
-      >
+      <Canvas camera={{ position: [0, 0, 5], fov }} style={{ width: "100%", height: "100%" }}>
         <Suspense fallback={<Preloader />}>
-        <ResponsiveCamera fov={fov} /> 
-          <Scene setActiveNav={setActiveNav} setCoords={setCoords} setLoaded={setLoaded} />
+          <ResponsiveCamera fov={fov} />
+          <Scene
+            setActiveNav={setActiveNav}
+            setCoords={setCoords}
+            setLoaded={setLoaded}
+            scrollAngle={scrollAngle}
+          />
         </Suspense>
       </Canvas>
+
       {loaded && (
         <>
-          {/* Top bar with coords */}
           <div className="info-bar">
             <div className="info-left">
               <div className="coords">{coords}</div>
             </div>
           </div>
 
-          {/* Bottom bar with section nav */}
           <nav className="main-nav">
-            <div className="nav-left">
-              <div className="nav-left">
-                {sectionIds[sections.indexOf(activeNav)]}
-              </div>
-            </div>
+            <div className="nav-left">{sectionIds[sections.indexOf(activeNav)]}</div>
             <div className="nav-right">
               <a href={`#${activeNav}`}>{activeNav}</a>
             </div>
           </nav>
-
         </>
       )}
-
     </div>
-
   );
 }
-

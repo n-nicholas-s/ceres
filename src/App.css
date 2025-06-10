@@ -55,7 +55,7 @@ html, body, #root, #app-container {
 
 .nav-left,
 .nav-right {
-  font-size: 14px;
+  font-size: 13px;
   opacity: 1;
 }
 
@@ -76,31 +76,38 @@ html, body, #root, #app-container {
   font-weight: 500;
 }
 
-/* 1920px and above */
+/* ≥1920px (desktop XL) */
 @media (min-width: 1920px) {
   .main-nav {
     width: 45%;
   }
 }
 
+/* 1680px–1919px (large desktop) */
 @media (max-width: 1919px) {
   .main-nav {
     width: 52%;
   }
 }
 
-
-/* 1919–1400px */
-@media (max-width: 1919px) {
+/* 1540px–1679px (mid desktop) */
+@media (max-width: 1679px) {
   .main-nav {
-    width: 52%;
+    width: 60%;
+  }
+}
+
+/* 1400px–1539px (small desktop) */
+@media (max-width: 1539px) {
+  .main-nav {
+    width: 70%;
   }
 }
 
 /* 1399–810px */
 @media (max-width: 1399px) {
   .main-nav {
-    width: 82%;
+    width: 85%;
   }
 }
 
