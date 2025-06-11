@@ -244,6 +244,13 @@ export default function Ceres() {
     );
   }, [coords])
 
+  useEffect(() => {
+  window.parent.postMessage(
+    { type: "ceresUpdate", payload: { coords, activeNav } },
+    "*"
+  );
+}, [coords, activeNav]);
+
   return (
     <div id="app-container">
       <Canvas camera={{ position: [0, 0, 5], fov }} style={{ width: "100%", height: "100%" }}>
