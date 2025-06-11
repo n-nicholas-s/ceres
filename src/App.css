@@ -52,6 +52,7 @@ html, body, #root, #app-container {
   flex-direction: row;
   transition: opacity 0.5s ease-in-out;
   opacity: 1;
+  width: 45%;
 }
 
 .main-nav.hidden {
@@ -62,17 +63,17 @@ html, body, #root, #app-container {
 .nav-left,
 .nav-right {
   font-size: 13px;
+  width: 90px;
+  text-align: center;
+
 }
 
 .nav-left {
-  text-align: left;
   pointer-events: none;
-  
 }
 
 
 .nav-right {
-  text-align: right;
   pointer-events: auto;
 }
 
@@ -81,38 +82,32 @@ html, body, #root, #app-container {
   color: inherit; /* or specify: color: black; */
 }
 
-/* ≥1920px (desktop XL) */
-@media (min-width: 1920px) {
-  .main-nav {
-    width: 45%;
-  }
-}
 
 /* 1680px–1919px (large desktop) */
 @media (max-width: 1919px) {
   .main-nav {
-    width: 52%;
+    width: 50%;
   }
 }
 
 /* 1540px–1679px (mid desktop) */
 @media (max-width: 1679px) {
   .main-nav {
-    width: 60%;
+    width: 55%;
   }
 }
 
 /* 1400px–1539px (small desktop) */
 @media (max-width: 1539px) {
   .main-nav {
-    width: 70%;
+    width: 65%;
   }
 }
 
 /* 1399–810px */
 @media (max-width: 1399px) {
   .main-nav {
-    width: 95%;
+    width: 97%;
   }
 }
 

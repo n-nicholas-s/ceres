@@ -152,8 +152,20 @@ function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle
 
   return (
     <>
-      <hemisphereLight args={[0xf5cfad, 0x201b17, 15]} />
-      <directionalLight color={0xf5cfad} intensity={20} position={[5, 10, 10]} castShadow />
+      <hemisphereLight args={[0xf5cfad, 0x201b17, 2.5]} />
+      <directionalLight 
+      color={0xf5cfad} 
+      intensity={3} 
+      position={[5, 10, 10]} 
+      castShadow 
+      shadow-mapSize-width={2048}
+      shadow-mapSize-height={2048} 
+      shadow-bias={-0.001} />
+      <directionalLight
+        color={0xf5cfad}
+        intensity={0.4}
+        position={[-5, -2, -5]}
+      />
       <Sphere setActiveNav={setActiveNav} setCoords={setCoords} />
       <DreiOrbitControls
         ref={controlsRef}
