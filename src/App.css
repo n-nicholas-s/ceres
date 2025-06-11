@@ -104,8 +104,22 @@ html, body, #root, #app-container {
   }
 }
 
-/* 1399–810px */
+/* 1200px–1399px (large tablet) */
 @media (max-width: 1399px) {
+  .main-nav {
+    width: 75%;
+  }
+}
+
+/* 1000px–1199px (mid tablet) */
+@media (max-width: 1199px) {
+  .main-nav {
+    width: 90%;
+  }
+}
+
+/* 810px–999px (small tablet) */
+@media (max-width: 999px) {
   .main-nav {
     width: 97%;
   }
