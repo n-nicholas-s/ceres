@@ -153,14 +153,14 @@ function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle
   return (
     <>
       <hemisphereLight args={[0xf5cfad, 0x201b17, 2.5]} />
-      <directionalLight 
-      color={0xf5cfad} 
-      intensity={3} 
-      position={[5, 10, 10]} 
-      castShadow 
-      shadow-mapSize-width={2048}
-      shadow-mapSize-height={2048} 
-      shadow-bias={-0.001} />
+      <directionalLight
+        color={0xf5cfad}
+        intensity={3}
+        position={[5, 10, 10]}
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-bias={-0.001} />
       <directionalLight
         color={0xf5cfad}
         intensity={0.4}
@@ -263,7 +263,9 @@ export default function Ceres() {
           <nav className={`main-nav ${!navVisible ? "hidden" : ""}`}>
             <div className="nav-left">{sectionIds[sections.indexOf(activeNav)]}</div>
             <div className="nav-right">
-              <a href={`https://cereshaus.framer.website/${activeNav}`}>{activeNav}</a>
+              <a href={`https://cereshaus.framer.website/${activeNav.replace(/\s+/g, '')}`}>
+                {activeNav}
+              </a>
             </div>
           </nav>
         </>
