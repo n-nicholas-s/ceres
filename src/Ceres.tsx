@@ -237,6 +237,13 @@ export default function Ceres() {
     return () => window.removeEventListener("wheel", handleScroll);
   }, []);
 
+  useEffect(() => {
+    window.parent.postMessage(
+      { type: "coords", payload: coords },
+      "*"
+    );
+  }, [coords])
+
   return (
     <div id="app-container">
       <Canvas camera={{ position: [0, 0, 5], fov }} style={{ width: "100%", height: "100%" }}>
