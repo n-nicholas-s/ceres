@@ -238,13 +238,6 @@ export default function Ceres() {
   }, []);
 
   useEffect(() => {
-    window.parent.postMessage(
-      { type: "coords", payload: coords },
-      "*"
-    );
-  }, [coords])
-
-  useEffect(() => {
   window.parent.postMessage(
     { type: "ceresUpdate", payload: { coords, activeNav } },
     "*"
