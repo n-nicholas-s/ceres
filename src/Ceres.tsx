@@ -263,7 +263,7 @@ export default function Ceres() {
           <nav className={`main-nav ${!navVisible ? "hidden" : ""}`}>
             <div className="nav-left">{sectionIds[sections.indexOf(activeNav)]}</div>
             <div className="nav-right">
-              <a href={`#${activeNav}`}>{activeNav}</a>
+              <a href={`https://cereshaus.framer.website/${activeNav}`}>{activeNav}</a>
             </div>
           </nav>
         </>
