@@ -7,12 +7,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import "./App.css";
 
 export default function Ceres() {
-  const [activeNav, setActiveNav] = useState<Section>("About Us");
+  const [activeNav, setActiveNav] = useState<Section>("");
   const [coords, setCoords] = useState("1.2874° N, 103.84899° E");
   const [loaded, setLoaded] = useState(false);
   const [fov, setFov] = useState(100);
   const [scrollAngle, setScrollAngle] = useState(0);
-  const [navVisible, setNavVisible] = useState(true);
+  const [navVisible, setNavVisible] = useState(false);
   const params = new URLSearchParams(window.location.search);
   const hideNav = params.get("hideNav") === "true";
   const [isUserInteracting, setIsUserInteracting] = useState(false);
