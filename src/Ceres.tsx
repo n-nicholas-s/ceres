@@ -13,6 +13,9 @@ export default function Ceres() {
   const [fov, setFov] = useState(100);
   const [scrollAngle, setScrollAngle] = useState(0);
   const [navVisible, setNavVisible] = useState(true);
+  const params = new URLSearchParams(window.location.search);
+  const hideNav = params.get("hideNav") === "true";
+
 
   // Set initial FOV based on window width
   useEffect(() => {
@@ -75,7 +78,7 @@ export default function Ceres() {
         </Suspense>
       </Canvas>
 
-      {loaded && (
+      {loaded && !hideNav && (
         <>
           <nav className={`main-nav ${!navVisible ? "hidden" : ""}`}>
             <div className="nav-left">{sectionIds[sections.indexOf(activeNav)]}</div>
