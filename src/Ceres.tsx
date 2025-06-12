@@ -99,8 +99,6 @@ export default function Ceres() {
     };
   }, [activeNav]);
 
-
-
   // Post message to parent window with updated coordinates and active navigation
   useEffect(() => {
     window.parent.postMessage(
