@@ -56,20 +56,22 @@ export default function Ceres() {
     return () => window.removeEventListener("wheel", handleScroll);
   }, []);
 
-  // // Redirect after 3 seconds if not interacting with the app
-  // useEffect(() => {
-  //   if (isUserInteracting || activeNav === "") return;
+  // Redirect after 3 seconds if not interacting with the app
+  useEffect(() => {
+    if (isUserInteracting || activeNav === "") return;
 
-  //   const timeout = setTimeout(() => {
-  //     setRedirecting(true);
-  //     setTimeout(() => {
-  //       const slug = activeNav.toLowerCase().replace(/\s+/g, '-');
-  //       window.location.href = `https://cereshaus.framer.website/${slug}`;
-  //     }, 1000); // allow 1s for fade-out transition
-  //   }, 3000);
+    const timeout = setTimeout(() => {
+      setRedirecting(true);
+      setTimeout(() => {
+         window.parent.postMessage(
+        { type: "ceresRedirect", payload: { section: activeNav } },
+        "*"
+      );
+      }, 1000); // allow 1s for fade-out transition
+    }, 3000);
 
-  //   return () => clearTimeout(timeout);
-  // }, [activeNav, isUserInteracting]);
+    return () => clearTimeout(timeout);
+  }, [activeNav, isUserInteracting]);
 
   // // Dynamic prefetch for current and next section
   // useEffect(() => {
@@ -152,7 +154,7 @@ export default function Ceres() {
                   href="#"
                   onClick={() => {
                     window.parent.postMessage(
-                      { type: "ceresLinkClick", payload: { section: activeNav } },
+                      { type: "ceresRedirect", payload: { section: activeNav } },
                       "*"
                     );
                   }}
