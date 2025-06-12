@@ -77,12 +77,6 @@ export default function Ceres() {
 
       {loaded && (
         <>
-          <div className="info-bar">
-            <div className="info-left">
-              <div className="coords">{coords}</div>
-            </div>
-          </div>
-
           <nav className={`main-nav ${!navVisible ? "hidden" : ""}`}>
             <div className="nav-left">{sectionIds[sections.indexOf(activeNav)]}</div>
             <div className="nav-right">
