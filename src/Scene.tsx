@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useEffect } from "react";
 import { OrbitControls as DreiOrbitControls } from "@react-three/drei";
 import { OrbitControls as ThreeOrbitControls } from "three-stdlib";
 import { Sphere } from "./Sphere.tsx";
@@ -52,9 +52,9 @@ export function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScro
 
   return (
     <>
-      <hemisphereLight args={[0xf5cfad, 0x201b17, 2.5]} />
-      <directionalLight color={0xf5cfad} intensity={3} position={[5, 10, 10]} castShadow />
-      <directionalLight color={0xf5cfad} intensity={0.4} position={[-5, -2, -5]} />
+      <hemisphereLight args={[0xf5cfad, 0x201b17, 6]} />
+      <directionalLight color={0xf5cfad} intensity={4} position={[5, 10, 10]} castShadow />
+      <directionalLight color={0xf5cfad} intensity={0.5} position={[-5, -2, -5]} />
       <Sphere setActiveNav={setActiveNav} setCoords={setCoords} />
       <DreiOrbitControls
         ref={controlsRef}
