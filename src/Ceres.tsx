@@ -2,7 +2,6 @@ import React, { useState, useEffect, Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Scene } from "./Scene.tsx";
 import { ResponsiveCamera } from "./ResponsiveCamera.tsx";
-import Preloader from "./Preloader.tsx";
 import { sectionIds, sections, Section } from "./constants.ts";
 import "./App.css";
 
@@ -66,7 +65,7 @@ export default function Ceres() {
   return (
     <div id="app-container">
       <Canvas camera={{ position: [0, 0, 5], fov }} style={{ width: "100%", height: "100%" }}>
-        <Suspense fallback={<Preloader />}>
+        <Suspense>
           <ResponsiveCamera fov={fov} />
           <Scene
             setActiveNav={setActiveNav}
