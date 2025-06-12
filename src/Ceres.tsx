@@ -60,12 +60,10 @@ export default function Ceres() {
     if (isUserInteracting || activeNav === "") return;
 
     const timeout = setTimeout(() => {
-      setTimeout(() => {
          window.parent.postMessage(
         { type: "ceresRedirect", payload: { section: activeNav } },
         "*"
       );
-      }, 1000); // allow 1s for fade-out transition
     }, 3000);
 
     return () => clearTimeout(timeout);
