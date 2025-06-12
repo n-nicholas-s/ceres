@@ -10,11 +10,12 @@ type SceneProps = {
   setLoaded: React.Dispatch<React.SetStateAction<boolean>>;
   scrollAngle: number;
   setScrollAngle: React.Dispatch<React.SetStateAction<number>>;
+  setIsUserInteracting: React.Dispatch<React.SetStateAction<boolean>>;
+  isUserInteracting: boolean;
 };
 
-export function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle }: SceneProps) {
+export function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle, setIsUserInteracting, isUserInteracting}: SceneProps) {
   const controlsRef = useRef<ThreeOrbitControls>(null);
-  const [isUserInteracting, setIsUserInteracting] = useState(false);
 
   // Set loaded state to true when the component mounts
   useEffect(() => {

@@ -3,6 +3,7 @@ import { Canvas } from "@react-three/fiber";
 import { Scene } from "./Scene.tsx";
 import { ResponsiveCamera } from "./ResponsiveCamera.tsx";
 import { sectionIds, sections, Section } from "./constants.ts";
+import { motion, AnimatePresence } from "framer-motion";
 import "./App.css";
 
 export default function Ceres() {
@@ -14,7 +15,8 @@ export default function Ceres() {
   const [navVisible, setNavVisible] = useState(true);
   const params = new URLSearchParams(window.location.search);
   const hideNav = params.get("hideNav") === "true";
-
+  const [isUserInteracting, setIsUserInteracting] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
 
   // Set initial FOV based on window width
   useEffect(() => {
@@ -32,7 +34,7 @@ export default function Ceres() {
     const handleActivity = () => {
       setNavVisible(true);
       clearTimeout(timeout);
-      timeout = setTimeout(() => setNavVisible(false), 2000);
+      timeout = setTimeout(() => setNavVisible(false), 4000);
     };
     window.addEventListener("mousemove", handleActivity);
     window.addEventListener("touchstart", handleActivity);
@@ -48,11 +50,26 @@ export default function Ceres() {
   // Handle scroll events to update scroll angle
   useEffect(() => {
     const handleScroll = (e: WheelEvent) => {
-      setScrollAngle((prev) => prev + e.deltaY * 0.001);
+      setScrollAngle((prev) => prev + e.deltaY * 0.002);
     };
     window.addEventListener("wheel", handleScroll);
     return () => window.removeEventListener("wheel", handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (isUserInteracting || activeNav === "") return;
+
+    const timeout = setTimeout(() => {
+      setRedirecting(true);
+      setTimeout(() => {
+        const slug = activeNav.toLowerCase().replace(/\s+/g, '-');
+        window.location.href = `https://cereshaus.framer.website/${slug}`;
+      }, 1000); // allow 1s for fade-out transition
+    }, 3000);
+
+    return () => clearTimeout(timeout);
+  }, [activeNav, isUserInteracting]);
+
 
   // Post message to parent window with updated coordinates and active navigation
   useEffect(() => {
@@ -65,7 +82,7 @@ export default function Ceres() {
   return (
     <div id="app-container">
       <Canvas camera={{ position: [0, 0, 5], fov }} style={{ width: "100%", height: "100%" }}>
-        <Suspense>
+        <Suspense fallback={null}>
           <ResponsiveCamera fov={fov} />
           <Scene
             setActiveNav={setActiveNav}
@@ -73,6 +90,8 @@ export default function Ceres() {
             setLoaded={setLoaded}
             scrollAngle={scrollAngle}
             setScrollAngle={setScrollAngle}
+            setIsUserInteracting={setIsUserInteracting}
+            isUserInteracting={isUserInteracting}
           />
         </Suspense>
       </Canvas>
@@ -80,15 +99,39 @@ export default function Ceres() {
       {loaded && !hideNav && (
         <>
           <nav className={`main-nav ${!navVisible ? "hidden" : ""}`}>
-            <div className="nav-left">{sectionIds[sections.indexOf(activeNav)]}</div>
+            <div className="nav-left">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeNav}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {sectionIds[sections.indexOf(activeNav)]}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
             <div className="nav-right">
-              <a href={`https://cereshaus.framer.website/${activeNav.toLowerCase().replace(/\s+/g, '-')}`}>
-                {activeNav}
-              </a>
+              <AnimatePresence mode="wait">
+                <motion.a
+                  key={activeNav}
+                  href={`https://cereshaus.framer.website/${activeNav.toLowerCase().replace(/\s+/g, '-')}`}
+                  initial={{ opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -5 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {activeNav}
+                </motion.a>
+              </AnimatePresence>
             </div>
           </nav>
+
         </>
       )}
+      <div className={`fade-overlay ${redirecting ? "fade-out" : ""}`} />
     </div>
   );
 }

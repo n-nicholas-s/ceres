@@ -28,7 +28,7 @@ export function Sphere({ setActiveNav, setCoords }: MoonProps) {
   useFrame(() => {
     // Rotate the mesh slowly
     if (meshRef.current) {
-      meshRef.current.rotation.y += 0.0002;
+      meshRef.current.rotation.y += 0.0003;
     }
 
     const spherical = new Spherical().setFromVector3(camera.position.clone());
