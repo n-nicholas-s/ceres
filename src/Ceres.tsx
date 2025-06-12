@@ -56,60 +56,60 @@ export default function Ceres() {
     return () => window.removeEventListener("wheel", handleScroll);
   }, []);
 
-  // Redirect after 3 seconds if not interacting with the app
-  useEffect(() => {
-    if (isUserInteracting || activeNav === "") return;
+  // // Redirect after 3 seconds if not interacting with the app
+  // useEffect(() => {
+  //   if (isUserInteracting || activeNav === "") return;
 
-    const timeout = setTimeout(() => {
-      setRedirecting(true);
-      setTimeout(() => {
-        const slug = activeNav.toLowerCase().replace(/\s+/g, '-');
-        window.location.href = `https://cereshaus.framer.website/${slug}`;
-      }, 1000); // allow 1s for fade-out transition
-    }, 3000);
+  //   const timeout = setTimeout(() => {
+  //     setRedirecting(true);
+  //     setTimeout(() => {
+  //       const slug = activeNav.toLowerCase().replace(/\s+/g, '-');
+  //       window.location.href = `https://cereshaus.framer.website/${slug}`;
+  //     }, 1000); // allow 1s for fade-out transition
+  //   }, 3000);
 
-    return () => clearTimeout(timeout);
-  }, [activeNav, isUserInteracting]);
+  //   return () => clearTimeout(timeout);
+  // }, [activeNav, isUserInteracting]);
 
-  // Dynamic prefetch for current and next section
-  useEffect(() => {
-    const index = sections.indexOf(activeNav);
-    const slugsToPrefetch = [activeNav];
+  // // Dynamic prefetch for current and next section
+  // useEffect(() => {
+  //   const index = sections.indexOf(activeNav);
+  //   const slugsToPrefetch = [activeNav];
 
-    if (index < sections.length - 1) {
-      slugsToPrefetch.push(sections[index + 1]);
-    }
+  //   if (index < sections.length - 1) {
+  //     slugsToPrefetch.push(sections[index + 1]);
+  //   }
 
-    const links: HTMLLinkElement[] = [];
+  //   const links: HTMLLinkElement[] = [];
 
-    for (const name of slugsToPrefetch) {
-      const slug = name.toLowerCase().replace(/\s+/g, '-');
-      const link = document.createElement("link");
-      link.rel = "prefetch";
-      link.href = `https://cereshaus.framer.website/${slug}`;
-      link.as = "document";
-      document.head.appendChild(link);
-      links.push(link);
-    }
+  //   for (const name of slugsToPrefetch) {
+  //     const slug = name.toLowerCase().replace(/\s+/g, '-');
+  //     const link = document.createElement("link");
+  //     link.rel = "prefetch";
+  //     link.href = `https://cereshaus.framer.website/${slug}`;
+  //     link.as = "document";
+  //     document.head.appendChild(link);
+  //     links.push(link);
+  //   }
 
-    return () => {
-      for (const link of links) {
-        document.head.removeChild(link);
-      }
-    };
-  }, [activeNav]);
+  //   return () => {
+  //     for (const link of links) {
+  //       document.head.removeChild(link);
+  //     }
+  //   };
+  // }, [activeNav]);
 
   // Post message to parent window with updated coordinates and active navigation
   useEffect(() => {
-  const timeout = setTimeout(() => {
-    window.parent.postMessage(
-      { type: "ceresUpdate", payload: { coords, activeNav } },
-      "*"
-    );
-  }, 100); // debounce by 100ms
+    const timeout = setTimeout(() => {
+      window.parent.postMessage(
+        { type: "ceresUpdate", payload: { coords, activeNav } },
+        "*"
+      );
+    }, 100); // debounce by 100ms
 
-  return () => clearTimeout(timeout);
-}, [coords, activeNav]);
+    return () => clearTimeout(timeout);
+  }, [coords, activeNav]);
 
   return (
     <div id="app-container">
@@ -149,7 +149,13 @@ export default function Ceres() {
               <AnimatePresence mode="wait">
                 <motion.a
                   key={activeNav}
-                  href={`https://cereshaus.framer.website/${activeNav.toLowerCase().replace(/\s+/g, '-')}`}
+                  href="#"
+                  onClick={() => {
+                    window.parent.postMessage(
+                      { type: "ceresLinkClick", payload: { section: activeNav } },
+                      "*"
+                    );
+                  }}
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
