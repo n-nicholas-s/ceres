@@ -65,6 +65,7 @@ html, body, #root, #app-container {
   font-size: 13px;
   width: 90px;
   text-align: center;
+  mix-blend-mode: difference;
 
 }
 
