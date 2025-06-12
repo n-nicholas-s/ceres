@@ -101,11 +101,15 @@ export default function Ceres() {
 
   // Post message to parent window with updated coordinates and active navigation
   useEffect(() => {
+  const timeout = setTimeout(() => {
     window.parent.postMessage(
       { type: "ceresUpdate", payload: { coords, activeNav } },
       "*"
     );
-  }, [coords, activeNav]);
+  }, 100); // debounce by 100ms
+
+  return () => clearTimeout(timeout);
+}, [coords, activeNav]);
 
   return (
     <div id="app-container">
