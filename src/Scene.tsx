@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { OrbitControls as DreiOrbitControls } from "@react-three/drei";
 import { OrbitControls as ThreeOrbitControls } from "three-stdlib";
-import { HemisphereLight, DirectionalLight } from "three";
 import { Sphere } from "./Sphere.tsx";
 import { Section } from "./constants.ts";
 
