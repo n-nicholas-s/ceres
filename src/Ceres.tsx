@@ -16,7 +16,6 @@ export default function Ceres() {
   const params = new URLSearchParams(window.location.search);
   const hideNav = params.get("hideNav") === "true";
   const [isUserInteracting, setIsUserInteracting] = useState(false);
-  const [redirecting, setRedirecting] = useState(false);
 
   // Set initial FOV based on window width
   useEffect(() => {
@@ -56,12 +55,11 @@ export default function Ceres() {
     return () => window.removeEventListener("wheel", handleScroll);
   }, []);
 
-  // Redirect after 3 seconds if not interacting with the app
+  // Redirect to active navigation section after 3 seconds of inactivity
   useEffect(() => {
     if (isUserInteracting || activeNav === "") return;
 
     const timeout = setTimeout(() => {
-      setRedirecting(true);
       setTimeout(() => {
          window.parent.postMessage(
         { type: "ceresRedirect", payload: { section: activeNav } },
@@ -73,37 +71,10 @@ export default function Ceres() {
     return () => clearTimeout(timeout);
   }, [activeNav, isUserInteracting]);
 
-  // // Dynamic prefetch for current and next section
-  // useEffect(() => {
-  //   const index = sections.indexOf(activeNav);
-  //   const slugsToPrefetch = [activeNav];
-
-  //   if (index < sections.length - 1) {
-  //     slugsToPrefetch.push(sections[index + 1]);
-  //   }
-
-  //   const links: HTMLLinkElement[] = [];
-
-  //   for (const name of slugsToPrefetch) {
-  //     const slug = name.toLowerCase().replace(/\s+/g, '-');
-  //     const link = document.createElement("link");
-  //     link.rel = "prefetch";
-  //     link.href = `https://cereshaus.framer.website/${slug}`;
-  //     link.as = "document";
-  //     document.head.appendChild(link);
-  //     links.push(link);
-  //   }
-
-  //   return () => {
-  //     for (const link of links) {
-  //       document.head.removeChild(link);
-  //     }
-  //   };
-  // }, [activeNav]);
-
   // Post message to parent window with updated coordinates and active navigation
   useEffect(() => {
     const timeout = setTimeout(() => {
+      console.log("Posting coords and activeNav to parent:", coords, activeNav);
       window.parent.postMessage(
         { type: "ceresUpdate", payload: { coords, activeNav } },
         "*"
@@ -152,7 +123,8 @@ export default function Ceres() {
                 <motion.a
                   key={activeNav}
                   href="#"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
                     window.parent.postMessage(
                       { type: "ceresRedirect", payload: { section: activeNav } },
                       "*"
@@ -171,7 +143,6 @@ export default function Ceres() {
 
         </>
       )}
-      <div className={`fade-overlay ${redirecting ? "fade-out" : ""}`} />
     </div>
   );
 }
