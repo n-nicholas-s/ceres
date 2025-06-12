@@ -56,6 +56,7 @@ export default function Ceres() {
     return () => window.removeEventListener("wheel", handleScroll);
   }, []);
 
+  // Redirect after 3 seconds if not interacting with the app
   useEffect(() => {
     if (isUserInteracting || activeNav === "") return;
 
@@ -69,6 +70,35 @@ export default function Ceres() {
 
     return () => clearTimeout(timeout);
   }, [activeNav, isUserInteracting]);
+
+  // Dynamic prefetch for current and next section
+  useEffect(() => {
+    const index = sections.indexOf(activeNav);
+    const slugsToPrefetch = [activeNav];
+
+    if (index < sections.length - 1) {
+      slugsToPrefetch.push(sections[index + 1]);
+    }
+
+    const links: HTMLLinkElement[] = [];
+
+    for (const name of slugsToPrefetch) {
+      const slug = name.toLowerCase().replace(/\s+/g, '-');
+      const link = document.createElement("link");
+      link.rel = "prefetch";
+      link.href = `https://cereshaus.framer.website/${slug}`;
+      link.as = "document";
+      document.head.appendChild(link);
+      links.push(link);
+    }
+
+    return () => {
+      for (const link of links) {
+        document.head.removeChild(link);
+      }
+    };
+  }, [activeNav]);
+
 
 
   // Post message to parent window with updated coordinates and active navigation

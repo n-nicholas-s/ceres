@@ -23,6 +23,7 @@ html, body, #root, #app-container {
   background-color: transparent;
 }
 
+
 .info-bar {
   position: absolute;
   bottom: 20px;
