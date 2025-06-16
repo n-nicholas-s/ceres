@@ -174,4 +174,15 @@ html, body, #root, #app-container {
   opacity: 0;
 }
 
-
+.scroll-hint {
+  position: absolute;
+  bottom: 50vh;
+  width: 100%;
+  text-align: center;
+  font-size: 15px;
+  color: #FFFFFF;
+  opacity: 0.5;
+  font-weight: 500;
+  pointer-events: none;
+  font-family: 'Degular Demo', sans-serif;
+}

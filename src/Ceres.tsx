@@ -5,6 +5,7 @@ import { ResponsiveCamera } from "./ResponsiveCamera.tsx";
 import { sectionIds, sections, Section } from "./constants.ts";
 import { motion, AnimatePresence } from "framer-motion";
 import "./App.css";
+import { nav } from "framer-motion/client";
 
 export default function Ceres() {
   const [activeNav, setActiveNav] = useState<Section>("");
@@ -17,6 +18,8 @@ export default function Ceres() {
   const hideNav = params.get("hideNav") === "true";
   const [isUserInteracting, setIsUserInteracting] = useState(false);
   const navTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const [showHint, setShowHint] = useState(true);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   // Set initial FOV based on window width
   useEffect(() => {
@@ -37,7 +40,7 @@ export default function Ceres() {
     };
     window.addEventListener("mousemove", handleActivity);
     window.addEventListener("touchstart", handleActivity);
-    window.addEventListener("wheel", handleActivity);
+    window.addEventListener("wheel", handleActivity, { passive: true });
     return () => {
       window.removeEventListener("mousemove", handleActivity);
       window.removeEventListener("touchstart", handleActivity);
@@ -46,10 +49,21 @@ export default function Ceres() {
     };
   }, []);
 
+  useEffect(() => {
+    if (isUserInteracting && !hasInteracted) {
+      setHasInteracted(true);
+      setShowHint(false);
+    }
+  }, [isUserInteracting, hasInteracted]);
+
   // Handle scroll events to update scroll angle
   useEffect(() => {
     let ticking = false;
     const handleScroll = (e: WheelEvent) => {
+      if (!hasInteracted) {
+        setHasInteracted(true);
+        setShowHint(false);
+      }
       if (!ticking) {
         window.requestAnimationFrame(() => {
           setScrollAngle((prev) => prev + e.deltaY * 0.002);
@@ -58,9 +72,20 @@ export default function Ceres() {
         ticking = true;
       }
     };
-    window.addEventListener("wheel", handleScroll);
-    return () => window.removeEventListener("wheel", handleScroll);
+    window.addEventListener("wheel", handleScroll, { passive: true });
+    return () => window.removeEventListener("wheel", handleScroll,);
   }, []);
+
+  useEffect(() => {
+  if (!navVisible && hasInteracted) {
+    const timeout = setTimeout(() => {
+      setShowHint(true);
+      setHasInteracted(false); // allow future interactions to hide it again
+    }, 1000); // delay to avoid flashing immediately
+
+    return () => clearTimeout(timeout);
+  }
+}, [navVisible, hasInteracted]);
 
   // Redirect to active navigation section after 3 seconds of inactivity
   useEffect(() => {
@@ -79,12 +104,11 @@ export default function Ceres() {
   // Post message to parent window with updated coordinates and active navigation
   useEffect(() => {
     const timeout = setTimeout(() => {
-      console.log("Posting coords and activeNav to parent:", coords, activeNav);
       window.parent.postMessage(
         { type: "ceresUpdate", payload: { coords, activeNav } },
         "*"
       );
-    }, 100); // debounce by 100ms
+    });
 
     return () => clearTimeout(timeout);
   }, [coords, activeNav]);
@@ -142,12 +166,29 @@ export default function Ceres() {
                 >
                   {activeNav}
                 </motion.a>
-              </AnimatePresence>
+
+              </AnimatePresence>y
             </div>
           </nav>
 
+          <AnimatePresence>
+            {showHint && (
+              <motion.div
+                key="scroll-hint"
+                className="scroll-hint"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.5 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                Drag / Scroll to explore
+              </motion.div>
+            )}
+          </AnimatePresence>
+
         </>
       )}
+
     </div>
   );
 }
