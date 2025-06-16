@@ -49,6 +49,7 @@ export default function Ceres() {
     };
   }, []);
 
+  // Show hint if user has not interacted
   useEffect(() => {
     if (isUserInteracting && !hasInteracted) {
       setHasInteracted(true);
@@ -167,7 +168,7 @@ export default function Ceres() {
                   {activeNav}
                 </motion.a>
 
-              </AnimatePresence>y
+              </AnimatePresence>
             </div>
           </nav>
 
