@@ -5,7 +5,6 @@ import { ResponsiveCamera } from "./ResponsiveCamera.tsx";
 import { sectionIds, sections, Section } from "./constants.ts";
 import { motion, AnimatePresence } from "framer-motion";
 import "./App.css";
-import { nav } from "framer-motion/client";
 
 export default function Ceres() {
   const [activeNav, setActiveNav] = useState<Section>("");
@@ -178,7 +177,7 @@ export default function Ceres() {
                 key="scroll-hint"
                 className="scroll-hint"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.5 }}
+                animate={{ opacity: 0.3 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.5 }}
               >
