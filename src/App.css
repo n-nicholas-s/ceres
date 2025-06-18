@@ -66,8 +66,22 @@ html, body, #root, #app-container {
   font-size: 13px;
   width: 90px;
   text-align: center;
-  mix-blend-mode: difference;
+}
 
+/* Light mode */
+@media (prefers-color-scheme: light) {
+  .nav-left,
+  .nav-right {
+    color: black;
+  }
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  .nav-left,
+  .nav-right {
+    color: white;
+  }
 }
 
 .nav-left {
@@ -79,11 +93,14 @@ html, body, #root, #app-container {
   pointer-events: auto;
 }
 
-.nav-right a {
-  text-decoration: none;
-  color: inherit; /* or specify: color: black; */
+.nav-right button {
+  all: unset; /* reset all native button styles */
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  padding: 0;
 }
-
 
 /* 1680px–1919px (large desktop) */
 @media (max-width: 1919px) {
@@ -176,7 +193,7 @@ html, body, #root, #app-container {
 
 .scroll-hint {
   position: absolute;
-  bottom: 50vh;
+  top: 50%;
   width: 100%;
   line-height: 25px;
   text-align: center;
@@ -187,3 +204,5 @@ html, body, #root, #app-container {
   font-family: 'Degular Demo', sans-serif;
   mix-blend-mode: difference;
 }
+
+

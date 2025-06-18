@@ -77,15 +77,15 @@ export default function Ceres() {
   }, []);
 
   useEffect(() => {
-  if (!navVisible && hasInteracted) {
-    const timeout = setTimeout(() => {
-      setShowHint(true);
-      setHasInteracted(false); // allow future interactions to hide it again
-    }, 1000); // delay to avoid flashing immediately
+    if (!navVisible && hasInteracted) {
+      const timeout = setTimeout(() => {
+        setShowHint(true);
+        setHasInteracted(false); // allow future interactions to hide it again
+      }, 500); // delay to avoid flashing immediately
 
-    return () => clearTimeout(timeout);
-  }
-}, [navVisible, hasInteracted]);
+      return () => clearTimeout(timeout);
+    }
+  }, [navVisible, hasInteracted]);
 
   // Redirect to active navigation section after 3 seconds of inactivity
   useEffect(() => {
@@ -149,24 +149,23 @@ export default function Ceres() {
 
             <div className="nav-right">
               <AnimatePresence mode="wait">
-                <motion.a
+                <motion.button
                   key={activeNav}
-                  href="#"
                   onClick={(e) => {
-                    e.preventDefault();
+                    e.preventDefault()
                     window.parent.postMessage(
                       { type: "ceresRedirect", payload: { section: activeNav } },
                       "*"
-                    );
+                    )
                   }}
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
                   transition={{ duration: 0.2 }}
+                  className="nav-button"
                 >
                   {activeNav}
-                </motion.a>
-
+                </motion.button>
               </AnimatePresence>
             </div>
           </nav>
@@ -177,7 +176,7 @@ export default function Ceres() {
                 key="scroll-hint"
                 className="scroll-hint"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.3 }}
+                animate={{ opacity: 0.4 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.5 }}
               >
