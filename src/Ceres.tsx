@@ -4,6 +4,7 @@ import { Scene } from "./Scene.tsx";
 import { ResponsiveCamera } from "./ResponsiveCamera.tsx";
 import { sectionIds, sections, Section } from "./constants.ts";
 import { motion, AnimatePresence } from "framer-motion";
+import LoadingScreen from "./Preloader.tsx";
 import "./App.css";
 
 export default function Ceres() {
@@ -19,6 +20,7 @@ export default function Ceres() {
   const navTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [showHint, setShowHint] = useState(true);
   const [hasInteracted, setHasInteracted] = useState(false);
+  
 
   // Set initial FOV based on window width
   useEffect(() => {
@@ -90,7 +92,6 @@ export default function Ceres() {
   // Redirect to active navigation section after 3 seconds of inactivity
   useEffect(() => {
     if (isUserInteracting || activeNav === "") return;
-
     const timeout = setTimeout(() => {
       window.parent.postMessage(
         { type: "ceresRedirect", payload: { section: activeNav } },
