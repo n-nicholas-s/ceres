@@ -199,9 +199,10 @@ html, body, #root, #app-container {
   text-align: center;
   font-size: 13px;
   color: #FFFFFF;
-  font-weight: medium;
+  font-weight: regular;
   pointer-events: none;
   font-family: 'Degular Demo', sans-serif;
+  opacity: 1;
   mix-blend-mode: difference;
 }
 
