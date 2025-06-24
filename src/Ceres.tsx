@@ -20,7 +20,7 @@ export default function Ceres() {
   const navTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [showHint, setShowHint] = useState(true);
   const [hasInteracted, setHasInteracted] = useState(false);
-  
+
 
   // Set initial FOV based on window width
   useEffect(() => {
@@ -113,6 +113,23 @@ export default function Ceres() {
 
     return () => clearTimeout(timeout);
   }, [coords, activeNav]);
+
+  // Redirect when user presses pointer down anywhere on the screen and nav is visible
+  useEffect(() => {
+    const handlePointerDown = (e: PointerEvent) => {
+      if (!activeNav || !navVisible) return;
+      console.log(`Redirecting to ${activeNav} section`);
+      window.parent.postMessage(
+        { type: "ceresRedirect", payload: { section: activeNav } },
+        "*"
+      );
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    return () => window.removeEventListener("pointerdown", handlePointerDown);
+  }, [activeNav, navVisible]);
+
+
 
   return (
     <div id="app-container">
