@@ -193,7 +193,7 @@ html, body, #root, #app-container {
 
 .scroll-hint {
   position: absolute;
-  top: 50%;
+  top: 49%;
   width: 100%;
   line-height: 25px;
   text-align: center;
