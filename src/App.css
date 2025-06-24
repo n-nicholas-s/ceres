@@ -1,6 +1,6 @@
 @font-face {
   font-family:'Degular Demo';
-  src: url('../public/fonts/degular-medium-demo.otf') format('opentype');
+  src: url('../public/fonts/DegularDemo-Medium.otf') format('opentype');
   font-style: normal;
   font-display: swap;
 }
@@ -197,9 +197,9 @@ html, body, #root, #app-container {
   width: 100%;
   line-height: 25px;
   text-align: center;
-  font-size: 15px;
+  font-size: 13px;
   color: #FFFFFF;
-  font-weight: 500;
+  font-weight: medium;
   pointer-events: none;
   font-family: 'Degular Demo', sans-serif;
   mix-blend-mode: difference;
