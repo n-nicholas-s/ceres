@@ -1,14 +1,14 @@
 {
   "files": {
     "main.css": "/ceres/static/css/main.10d673eb.css",
-    "main.js": "/ceres/static/js/main.2ff5df84.js",
+    "main.js": "/ceres/static/js/main.3947fa88.js",
     "static/media/DegularDemo-Medium.otf": "/ceres/static/media/DegularDemo-Medium.ddf427393379031f22b0.otf",
     "index.html": "/ceres/index.html",
     "main.10d673eb.css.map": "/ceres/static/css/main.10d673eb.css.map",
-    "main.2ff5df84.js.map": "/ceres/static/js/main.2ff5df84.js.map"
+    "main.3947fa88.js.map": "/ceres/static/js/main.3947fa88.js.map"
   },
   "entrypoints": [
     "static/css/main.10d673eb.css",
-    "static/js/main.2ff5df84.js"
+    "static/js/main.3947fa88.js"
   ]
 }
