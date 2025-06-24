@@ -207,7 +207,7 @@ export default function Ceres() {
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.5 }}
                 >
                   {sectionIds[sections.indexOf(activeNav)]}
                 </motion.div>
@@ -228,7 +228,7 @@ export default function Ceres() {
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.5 }}
                   className="nav-button"
                 >
                   {activeNav}
