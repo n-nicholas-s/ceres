@@ -60,7 +60,7 @@ export function Scene({
       // Combine both deltas for horizontal rotation
       const combinedDelta = deltaX + deltaY;
       const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
-      const multiplier = isTouchDevice ? 0.004 : 0.002; // mobile is more sensitive
+      const multiplier = isTouchDevice ? 0.015 : 0.002; // mobile is more sensitive
       setScrollAngle((prev) => prev - combinedDelta * multiplier); // Tune multiplier as needed
     };
 
