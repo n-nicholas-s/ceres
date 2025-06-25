@@ -20,7 +20,7 @@ html, body, #root, #app-container {
   padding: 0;
   color: black;
   overflow: hidden;
-  background-color: transparent;
+  background-color: transparent !important;
 }
 
 html[data-theme="dark"],
