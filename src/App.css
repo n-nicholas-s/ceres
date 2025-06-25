@@ -23,6 +23,13 @@ html, body, #root, #app-container, canvas {
   background-color: transparent !important;
 }
 
+html[data-theme="light"],
+body[data-theme="light"],
+html.dark,
+body.dark {
+  background-color: transparent !important;
+}
+
 html[data-theme="dark"],
 body[data-theme="dark"],
 html.dark,
