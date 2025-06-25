@@ -207,7 +207,7 @@ export default function Ceres() {
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.5 }}
+                  transition={{ duration: 0 }}
                 >
                   {sectionIds[sections.indexOf(activeNav)]}
                 </motion.div>
@@ -228,7 +228,7 @@ export default function Ceres() {
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.4 }}
+                  transition={{ duration: 0 }}
                   className="nav-button"
                 >
                   {activeNav}
@@ -245,7 +245,7 @@ export default function Ceres() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 0.4 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.4 }}
+                transition={{ duration: 0.3 }}
               >
                 Drag / Scroll to explore
               </motion.div>
