@@ -23,6 +23,13 @@ html, body, #root, #app-container {
   background-color: transparent;
 }
 
+html[data-theme="dark"],
+body[data-theme="dark"],
+html.dark,
+body.dark {
+  background-color: transparent !important;
+}
+
 
 .info-bar {
   position: absolute;
