@@ -11,7 +11,7 @@ export default function Ceres() {
   const [coords, setCoords] = useState("1.2874° N, 103.84899° E");
   const [loaded, setLoaded] = useState(false);
   const [fov, setFov] = useState(100);
-  const [scrollAngles, setScrollAngle] = useState(0);
+  const [scrollAngle, setScrollAngle] = useState(0);
   const [navVisible, setNavVisible] = useState(false);
   const params = new URLSearchParams(window.location.search);
   const hideNav = params.get("hideNav") === "true";
