@@ -4,7 +4,6 @@ import { Scene } from "./Scene.tsx";
 import { ResponsiveCamera } from "./ResponsiveCamera.tsx";
 import { sectionIds, sections, Section } from "./constants.ts";
 import { motion, AnimatePresence } from "framer-motion";
-import LoadingScreen from "./Preloader.tsx";
 import "./App.css";
 
 export default function Ceres() {
@@ -12,7 +11,7 @@ export default function Ceres() {
   const [coords, setCoords] = useState("1.2874° N, 103.84899° E");
   const [loaded, setLoaded] = useState(false);
   const [fov, setFov] = useState(100);
-  const [scrollAngle, setScrollAngle] = useState(0);
+  const [scrollAngles, setScrollAngle] = useState(0);
   const [navVisible, setNavVisible] = useState(false);
   const params = new URLSearchParams(window.location.search);
   const hideNav = params.get("hideNav") === "true";
