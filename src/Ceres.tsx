@@ -61,23 +61,33 @@ export default function Ceres() {
   // Handle scroll events to update scroll angle
   useEffect(() => {
     let ticking = false;
-    const handleScroll = (e: WheelEvent) => {
+
+    const updateScroll = (delta: number) => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          setScrollAngle((prev) => prev + delta * 0.002);
+          ticking = false;
+        });
+      }
+    };
+
+    const handleWheel = (e: WheelEvent) => {
       if (!hasInteracted) {
         setHasInteracted(true);
         setShowHint(false);
       }
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          setScrollAngle((prev) => prev + e.deltaY * 0.002);
-          ticking = false;
-        });
-        ticking = true;
-      }
+      updateScroll(e.deltaY);
     };
-    window.addEventListener("wheel", handleScroll, { passive: true });
-    return () => window.removeEventListener("wheel", handleScroll,);
-  }, []);
 
+    window.addEventListener("wheel", handleWheel, { passive: true });
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel);
+    };
+  }, [hasInteracted]);
+
+  // Show hint after 500ms if navigation is not visible and user has not interacted
   useEffect(() => {
     if (!navVisible && hasInteracted) {
       const timeout = setTimeout(() => {
@@ -97,42 +107,81 @@ export default function Ceres() {
         { type: "ceresRedirect", payload: { section: activeNav } },
         "*"
       );
-    }, 3000);
+    }, 2500);
 
     return () => clearTimeout(timeout);
   }, [activeNav, isUserInteracting]);
 
   // Post message to parent window with updated coordinates and active navigation
   useEffect(() => {
-    const timeout = setTimeout(() => {
-      window.parent.postMessage(
-        { type: "ceresUpdate", payload: { coords, activeNav } },
-        "*"
-      );
-    });
-
-    return () => clearTimeout(timeout);
+    window.parent.postMessage(
+      { type: "ceresUpdate", payload: { coords, activeNav } },
+      "*"
+    );
   }, [coords, activeNav]);
 
-  // Redirect when user presses pointer down anywhere on the screen and nav is visible
+  // Handle pointer events for dragging and clicking
   useEffect(() => {
+    const canvas = document.querySelector("canvas");
+    let startX = 0;
+    let startY = 0;
+    let isDragging = false;
+    let isPointerDown = false;
+    let pointerDownTarget: EventTarget | null = null;
+    const threshold = 5;
+
     const handlePointerDown = (e: PointerEvent) => {
-      if (!activeNav || !navVisible) return;
-      console.log(`Redirecting to ${activeNav} section`);
-      window.parent.postMessage(
-        { type: "ceresRedirect", payload: { section: activeNav } },
-        "*"
-      );
+      if (!canvas?.contains(e.target as Node)) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      isPointerDown = true;
+      isDragging = false;
+      pointerDownTarget = e.target;
+    };
+
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (!isPointerDown) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (!isDragging && distance > threshold) {
+        isDragging = true;
+      }
+    };
+
+
+    const handlePointerUp = (e: PointerEvent) => {
+      if (!isPointerDown) return;
+      isPointerDown = false;
+
+      // Only handle click redirects if no drag happened
+      if (!isDragging && e.target === pointerDownTarget && activeNav && navVisible) {
+        window.parent.postMessage(
+          { type: "ceresRedirect", payload: { section: activeNav } },
+          "*"
+        );
+      }
     };
 
     window.addEventListener("pointerdown", handlePointerDown);
-    return () => window.removeEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+
+    return () => {
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+    };
   }, [activeNav, navVisible]);
 
 
-
   return (
-    <div id="app-container">
+    <div id="app-container" style={{
+      pointerEvents: "auto",
+      cursor: activeNav && navVisible ? "pointer" : "default",
+    }}>
       <Canvas camera={{ position: [0, 0, 5], fov }} style={{ width: "100%", height: "100%" }}>
         <Suspense fallback={null}>
           <ResponsiveCamera fov={fov} />
@@ -158,7 +207,7 @@ export default function Ceres() {
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0 }}
                 >
                   {sectionIds[sections.indexOf(activeNav)]}
                 </motion.div>
@@ -179,7 +228,7 @@ export default function Ceres() {
                   initial={{ opacity: 0, y: 5 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -5 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0 }}
                   className="nav-button"
                 >
                   {activeNav}
@@ -196,7 +245,7 @@ export default function Ceres() {
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 0.4 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: 0.5 }}
+                transition={{ duration: 0.3 }}
               >
                 Drag / Scroll to explore
               </motion.div>

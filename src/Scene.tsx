@@ -14,41 +14,74 @@ type SceneProps = {
   isUserInteracting: boolean;
 };
 
-export function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScrollAngle, setIsUserInteracting, isUserInteracting}: SceneProps) {
+export function Scene({
+  setActiveNav,
+  setCoords,
+  setLoaded,
+  scrollAngle,
+  setScrollAngle,
+  setIsUserInteracting,
+  isUserInteracting
+}: SceneProps) {
   const controlsRef = useRef<ThreeOrbitControls>(null);
+  const pointerRef = useRef<{ x: number | null; y: number | null }>({ x: null, y: null });
 
-  // Set loaded state to true when the component mounts
+  // Set loaded flag
   useEffect(() => {
     setLoaded(true);
   }, [setLoaded]);
 
-  // Update the azimuthal angle of the controls when scrollAngle changes
+  // Sync scrollAngle into controls
   useEffect(() => {
-    if (!isUserInteracting && controlsRef.current) {
+    if (controlsRef.current) {
       controlsRef.current.setAzimuthalAngle(scrollAngle);
       controlsRef.current.update();
     }
-  }, [scrollAngle, isUserInteracting]);
+  }, [scrollAngle]);
 
-  // Handle user interaction events to update the interaction state and scroll angle
+  // Drag interaction to update azimuthal angle using both deltaX and deltaY
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls) return;
 
-    const handleStart = () => setIsUserInteracting(true);
-    const handleEnd = () => {
-      setIsUserInteracting(false);
-      setScrollAngle(controls.getAzimuthalAngle());
+    const handlePointerDown = (e: PointerEvent) => {
+      setIsUserInteracting(true);
+      pointerRef.current = { x: e.clientX, y: e.clientY };
     };
 
-    controls.addEventListener("start", handleStart);
-    controls.addEventListener("end", handleEnd);
+    const handlePointerMove = (e: PointerEvent) => {
+      const { x, y } = pointerRef.current;
+      if (x === null || y === null) return;
+
+      const deltaX = e.clientX - x;
+      const deltaY = e.clientY - y;
+      pointerRef.current = { x: e.clientX, y: e.clientY };
+
+      // Combine both deltas for horizontal rotation
+      const combinedDelta = deltaX + deltaY;
+      const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+      const multiplier = isTouchDevice ? 0.012 : 0.002; // mobile is more sensitive
+      setScrollAngle((prev) => prev - combinedDelta * multiplier); // Tune multiplier as needed
+    };
+
+    const handlePointerUp = () => {
+      setIsUserInteracting(false);
+      pointerRef.current = { x: null, y: null };
+      if (controls) {
+        setScrollAngle(controls.getAzimuthalAngle());
+      }
+    };
+
+    window.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
 
     return () => {
-      controls.removeEventListener("start", handleStart);
-      controls.removeEventListener("end", handleEnd);
+      window.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
     };
-  }, [setScrollAngle]);
+  }, [setScrollAngle, setIsUserInteracting]);
 
   return (
     <>
@@ -58,10 +91,9 @@ export function Scene({ setActiveNav, setCoords, setLoaded, scrollAngle, setScro
       <Sphere setActiveNav={setActiveNav} setCoords={setCoords} />
       <DreiOrbitControls
         ref={controlsRef}
-        enableDamping
         enableZoom={false}
         enablePan={false}
-        rotateSpeed={1}
+        enableDamping
         minPolarAngle={Math.PI / 2}
         maxPolarAngle={Math.PI / 2}
       />
