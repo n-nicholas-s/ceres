@@ -26,7 +26,7 @@ export default function Ceres() {
     const width = window.innerWidth;
     if (width < 810) setFov(120);
     else setFov(100);
-    const resize = () => setFov(window.innerWidth < 810 ? 120 : 95);
+    const resize = () => setFov(window.innerWidth < 810 ? 120 : 100);
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, []);
@@ -183,7 +183,7 @@ export default function Ceres() {
     }}>
       <Canvas camera={{ position: [0, 0, 5], fov }} style={{ width: "100%", height: "100%" }}>
         <Suspense fallback={null}>
-          <ResponsiveCamera fov={fov} />
+          <ResponsiveCamera fov={fov} loaded={loaded} />
           <Scene
             setActiveNav={setActiveNav}
             setCoords={setCoords}
