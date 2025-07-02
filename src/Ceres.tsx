@@ -22,21 +22,28 @@ export default function Ceres() {
 
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+
+    const paramFov = params.get("fov")
+    const fovFromUrl = paramFov ? parseFloat(paramFov) : null
+
     const THRESHOLD = 810
     const LARGE_FOV = 120
     const DEFAULT_FOV = 100
 
     const updateFov = () => {
-      const width = window.innerWidth
-      setFov(width < THRESHOLD ? LARGE_FOV : DEFAULT_FOV)
+      if (fovFromUrl && !isNaN(fovFromUrl)) {
+        setFov(fovFromUrl)
+      } else {
+        const width = window.innerWidth
+        setFov(width < THRESHOLD ? LARGE_FOV : DEFAULT_FOV)
+      }
     }
 
-    updateFov() // Initial set
+    updateFov()
     window.addEventListener("resize", updateFov)
-
     return () => window.removeEventListener("resize", updateFov)
   }, [])
-
 
   // Handle user activity to show/hide navigation
   useEffect(() => {
