@@ -21,15 +21,22 @@ export default function Ceres() {
   const [hasInteracted, setHasInteracted] = useState(false);
 
 
-  // Set initial FOV based on window width
   useEffect(() => {
-    const width = window.innerWidth;
-    if (width < 810) setFov(120);
-    else setFov(100);
-    const resize = () => setFov(window.innerWidth < 810 ? 120 : 100);
-    window.addEventListener("resize", resize);
-    return () => window.removeEventListener("resize", resize);
-  }, []);
+    const THRESHOLD = 810
+    const LARGE_FOV = 120
+    const DEFAULT_FOV = 100
+
+    const updateFov = () => {
+      const width = window.innerWidth
+      setFov(width < THRESHOLD ? LARGE_FOV : DEFAULT_FOV)
+    }
+
+    updateFov() // Initial set
+    window.addEventListener("resize", updateFov)
+
+    return () => window.removeEventListener("resize", updateFov)
+  }, [])
+
 
   // Handle user activity to show/hide navigation
   useEffect(() => {
