@@ -4,7 +4,6 @@ import { PerspectiveCamera } from "three";
 
 export function ResponsiveCamera({ fov, loaded }: { fov: number; loaded: boolean }) {
   const { camera, gl } = useThree();
-  const containerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if ("fov" in camera) {
