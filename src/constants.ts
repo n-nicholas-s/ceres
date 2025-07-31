@@ -4,11 +4,11 @@ export const ceresDisplacementSrc = "https://raw.githubusercontent.com/n-nichola
 export const sectionIds = ["","II.", "III.", "IV.", "V.", "VI."] as const;
 export const sections = [
   "",
-  "About Us",
-  "Our Menu",
-  "Wareisthehaus",
-  "Our Gallery",
-  "Collaborations",
+  "about us",
+  "our menu",
+  "where is the haus",
+  "our gallery",
+  "collaborations",
 ] as const;
 
 export type Section = typeof sections[number];
