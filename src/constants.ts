@@ -7,7 +7,7 @@ export const sections = [
   "About Us",
   "Our Menu",
   "Wareisthehaus",
-  "Our Keepsakes",
+  "Our Gallery",
   "Collaborations",
 ] as const;
 
