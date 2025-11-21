@@ -21,7 +21,7 @@ export default function Ceres() {
   const [hasInteracted, setHasInteracted] = useState(false);
 
 
-  useEffect(() => {
+  useEffect(() => {  
     const params = new URLSearchParams(window.location.search)
 
     const paramFov = params.get("fov")
@@ -260,7 +260,7 @@ export default function Ceres() {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                Drag / Scroll to explore
+                drag / scroll to explore
               </motion.div>
             )}
           </AnimatePresence>
